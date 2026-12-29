@@ -1,33 +1,493 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bills</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<style>
-:root{--bg:#eef2f4;--card:#fff;--ink:#14313d;--mute:#5b7079;--acc:#0f6e6a;--late:#b3261e;--soon:#8f5b00;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1a20;--card:#172830;--ink:#e6f0f2;--mute:#9db1b8;--acc:#5cc8c0;--late:#ff8a80;--soon:#f0bd5c}}
-*{box-sizing:border-box}body{margin:0;font:16px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);max-width:600px;margin:auto}
-h1{font-size:2rem;margin:0}header p{margin:0 0 14px;color:var(--mute)}
-button,input,select,.btn{font:inherit;color:inherit;background:var(--card);border:1px solid #8886;border-radius:10px;padding:9px 12px;min-height:42px}
-.main{background:var(--acc);color:var(--bg);border:0;font-weight:600}
-nav,.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}[aria-pressed=true]{border:2px solid var(--acc);font-weight:700}
-.bill{display:grid;grid-template-columns:54px 1fr;gap:12px;background:var(--card);padding:12px;margin:10px 0;border-radius:6px 14px 14px 6px}
-.date{text-align:center;border-right:2px dashed #8886;padding-right:10px;color:var(--mute)}.date b{display:block;font-size:1.6rem;color:var(--ink)}
-.late{color:var(--late)}.soon{color:var(--soon)}small{color:var(--mute)}
-dialog{background:var(--bg);color:var(--ink);border:0;border-radius:16px;width:92%;max-width:420px;max-height:85vh}
-label{display:block;margin:8px 0}label>input,label>select{width:100%}img{max-width:100%}
-input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;height:44px;text-align:left}
-input[type=date]::-webkit-date-and-time-value{text-align:left}
-.row>button,.row>.btn{margin:0;height:44px;display:inline-flex;align-items:center;justify-content:center}
-.thumb{display:block;padding:0;margin-top:8px;width:72px;height:96px;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:cover;display:block}
-#add{display:block;width:100%}
-.top{display:flex;justify-content:space-between;align-items:center}
-#menu{position:relative}summary{list-style:none;cursor:pointer;background:var(--card);border:1px solid #8886;border-radius:10px;padding:9px 12px}summary::-webkit-details-marker{display:none}
-#menu div{position:absolute;right:0;top:calc(100% + 6px);z-index:2;width:180px;display:grid;gap:6px;padding:8px;background:var(--bg);border:1px solid #8886;border-radius:12px}
-#menu div>*{margin:0;width:100%;height:44px;display:flex;align-items:center;justify-content:center}#clear{color:var(--late)}
-</style></head><body>
-<header><div class="top"><h1>Bills</h1><details id="menu"><summary>Settings ▾</summary><div><button id="backup">Back up</button><label class="btn">Restore<input id="restore" type="file" accept=".json,application/json" hidden></label><button id="clear">Clear data</button></div></details></div><p id="sum"></p></header>
-<button class="main" id="add">Add bill</button>
-<nav id="nav"></nav><main id="list"></main>
-<input id="pick" type="file" accept="image/*,application/pdf" hidden>
-<dialog id="dlg"></dialog>
-<script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Bills</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eef2f4;
+      --surface: #f7f9fa;
+      --card: #ffffff;
+      --ink: #14313d;
+      --mute: #5b7079;
+      --line: color-mix(in srgb, var(--ink) 12%, transparent);
+      --acc: #0f6e6a;
+      --acc-ink: #ffffff;
+      --acc-soft: color-mix(in srgb, var(--acc) 10%, transparent);
+      --gold: #8c6d3f;
+      --late: #b3261e;
+      --soon: #8f5b00;
+      --radius: 16px;
+      --shadow: 0 1px 2px rgba(20, 49, 61, 0.04), 0 10px 28px -18px rgba(20, 49, 61, 0.22);
+      color-scheme: light dark;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1a20;
+        --surface: #132229;
+        --card: #172830;
+        --ink: #e6f0f2;
+        --mute: #9db1b8;
+        --line: color-mix(in srgb, var(--ink) 14%, transparent);
+        --acc: #5cc8c0;
+        --acc-ink: #092022;
+        --acc-soft: color-mix(in srgb, var(--acc) 14%, transparent);
+        --gold: #d6b47a;
+        --late: #ff8a80;
+        --soon: #f0bd5c;
+        --shadow: 0 14px 32px -20px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+
+    body {
+      font: 400 15.5px/1.5 "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(900px 420px at 85% -10%, var(--acc-soft), transparent 65%),
+        var(--bg);
+      color: var(--ink);
+      padding: calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 40px);
+      min-height: 100dvh;
+    }
+
+    .shell {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      object-fit: cover;
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      font-family: "Fraunces", Georgia, "Times New Roman", serif;
+      font-weight: 600;
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      margin: 0;
+    }
+
+    h2 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 500;
+      margin: 18px 0 8px;
+      color: var(--ink);
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--mute);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    #sum {
+      margin: 0;
+      color: var(--ink);
+    }
+
+    button, input, select, .btn {
+      font: inherit;
+      color: inherit;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 14px;
+      min-height: 42px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button, .btn, summary {
+      cursor: pointer;
+    }
+
+    button:active, .btn:active {
+      transform: scale(0.985);
+    }
+
+    .main {
+      background: var(--acc);
+      color: var(--acc-ink);
+      border: 0;
+      font-weight: 600;
+      box-shadow: 0 8px 20px -10px var(--acc);
+    }
+
+    .main:hover {
+      filter: brightness(1.05);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    #add {
+      min-width: 150px;
+    }
+
+    @media (max-width: 520px) {
+      #add { width: 100%; }
+    }
+
+    nav {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      flex-wrap: wrap;
+    }
+
+    nav button {
+      border: 0;
+      background: transparent;
+      border-radius: 10px;
+      min-height: 36px;
+      padding: 6px 13px;
+      color: var(--mute);
+      font-weight: 500;
+    }
+
+    nav button[aria-pressed="true"] {
+      background: var(--card);
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(20, 49, 61, 0.1);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .row > button, .row > .btn {
+      margin: 0;
+      height: 38px;
+      min-height: 38px;
+      padding: 0 12px;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bill {
+      display: grid;
+      grid-template-columns: 68px 1fr;
+      gap: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--acc);
+      padding: 16px 18px;
+      margin: 10px 0;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .bill:has(.late) { border-left-color: var(--late); }
+    .bill:has(.soon) { border-left-color: var(--soon); }
+
+    .date {
+      text-align: center;
+      border-right: 1px solid var(--line);
+      padding-right: 14px;
+      color: var(--mute);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .date b {
+      display: block;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .bill b { font-variant-numeric: tabular-nums; }
+    .late { color: var(--late); font-weight: 600; }
+    .soon { color: var(--soon); font-weight: 600; }
+    small { color: var(--mute); }
+
+    /* Dialog with inner .dialog-panel wrapper to prevent iOS/WebKit padding collapse */
+    dialog {
+      background: transparent;
+      color: var(--ink);
+      border: 0;
+      padding: 0;
+      width: min(calc(100vw - 36px), 480px);
+      max-height: 86vh;
+      overflow: visible;
+    }
+
+    dialog::backdrop {
+      background: rgba(10, 22, 28, 0.56);
+      backdrop-filter: blur(4px);
+    }
+
+    .dialog-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.45);
+      max-height: 86vh;
+      overflow-y: auto;
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .dialog-head h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .dialog-close {
+      min-height: 36px;
+      height: 36px;
+      width: 36px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .dialog-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .dialog-body {
+      display: grid;
+      gap: 14px;
+    }
+
+    .dialog-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    label {
+      display: block;
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--mute);
+    }
+
+    label > input, label > select {
+      width: 100%;
+      margin-top: 6px;
+      color: var(--ink);
+    }
+
+    img { max-width: 100%; border-radius: 10px; }
+
+    input[type=date] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      height: 44px;
+      text-align: left;
+    }
+
+    input[type=date]::-webkit-date-and-time-value {
+      text-align: left;
+    }
+
+    .thumb {
+      display: block;
+      padding: 0;
+      margin-top: 10px;
+      width: 76px;
+      height: 100px;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 0;
+    }
+
+    #menu { position: relative; }
+
+    summary {
+      list-style: none;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 14px;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      font-weight: 500;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    #menu div {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      z-index: 10;
+      width: 196px;
+      display: grid;
+      gap: 6px;
+      padding: 8px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    #menu div > * {
+      margin: 0;
+      width: 100%;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #clear { color: var(--late); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="top">
+        <div class="brand">
+          <img class="brand-mark" src="icon.png" alt="" width="40" height="40">
+          <div>
+            <div class="eyebrow">Personal Ledger</div>
+            <h1>Bills</h1>
+          </div>
+        </div>
+        <details id="menu">
+          <summary>Settings ▾</summary>
+          <div>
+            <button id="backup">Back up</button>
+            <label class="btn">Restore<input id="restore" type="file" accept=".json,application/json" hidden></label>
+            <button id="clear">Clear data</button>
+          </div>
+        </details>
+      </div>
+      <div class="kpis" aria-live="polite">
+        <div class="kpi">
+          <div class="kpi-label">Due ≤ 7 days / Overdue</div>
+          <div class="kpi-val" id="sum">₱0.00</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <nav id="nav" aria-label="Bill views"></nav>
+      <button class="main" id="add">+ Add bill</button>
+    </div>
+
+    <main id="list"></main>
+  </div>
+
+  <input id="pick" type="file" accept="image/*,application/pdf" hidden>
+  <dialog id="dlg"></dialog>
+  <script src="app.js"></script>
+</body>
+</html>

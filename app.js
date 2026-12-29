@@ -37,12 +37,21 @@ function card(due,body){const d=parse(due);return `<article class="bill"><div cl
 
 function pay(b,file){const due=dueOf(b);b.pays.push({due,amt:b.amt,on:iso(new Date()),file});if(b.rep!=='none')b.k++;save()}
 function form(b){const x=b||{name:'',amt:'',rep:'m',n:1},d=$('#dlg');
- d.innerHTML=`<form method="dialog"><label>Bill name<input name="name" required value="${esc(x.name)}"></label>
- <label>Amount (₱)<input name="amt" type="number" step="0.01" min="0" inputmode="decimal" required value="${x.amt}"></label>
- <label>Next due date<input name="due" type="date" required value="${b?dueOf(b):iso(new Date())}"></label>
- <label>Repeats<select name="rep">${[['none','Never (one-off)'],['d','Days'],['w','Weeks'],['m','Months']].map(([v,t])=>`<option value="${v}" ${v===x.rep?'selected':''}>${t}</option>`).join('')}</select></label>
- <label>Every how many days, weeks or months<input name="n" type="number" min="1" step="1" value="${x.n}" required></label>
- <div class="row"><button class="main" value="ok">Save bill</button><button value="no" formnovalidate>Cancel</button>${b?'<button value="del" formnovalidate>Delete bill</button>':''}</div></form>`;
+ d.innerHTML=`<div class="dialog-panel"><form method="dialog">
+ <div class="dialog-head"><h2>${b?'Edit bill':'New bill'}</h2><button class="dialog-close" value="no" formnovalidate aria-label="Close">×</button></div>
+ <div class="dialog-body">
+  <label>Bill name<input name="name" required placeholder="e.g. Meralco Electric" value="${esc(x.name)}"></label>
+  <div class="dialog-grid">
+   <label>Amount (₱)<input name="amt" type="number" step="0.01" min="0" inputmode="decimal" required placeholder="0.00" value="${x.amt}"></label>
+   <label>Next due date<input name="due" type="date" required value="${b?dueOf(b):iso(new Date())}"></label>
+  </div>
+  <div class="dialog-grid">
+   <label>Repeats<select name="rep">${[['none','Never (one-off)'],['d','Days'],['w','Weeks'],['m','Months']].map(([v,t])=>`<option value="${v}" ${v===x.rep?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label>Interval<input name="n" type="number" min="1" step="1" value="${x.n}" required></label>
+  </div>
+ </div>
+ <div class="dialog-footer">${b?'<button value="del" formnovalidate style="margin-right:auto;color:var(--late)">Delete</button>':''}<button value="no" formnovalidate>Cancel</button><button class="main" value="ok">Save bill</button></div>
+ </form></div>`;
  d.returnValue='';d.showModal();
  d.onclose=()=>{const v=d.returnValue;
   if(v==='del'&&confirm('Delete this bill and its receipts?')){bills=bills.filter(y=>y!==b);save()}
@@ -88,7 +97,7 @@ document.onclick=e=>{if(!e.target.closest('#menu'))$('#menu').open=false;const t
  if(a==='del'&&confirm('Delete this bill, its history and receipts?')){bills=bills.filter(y=>y!==b);save()}
  if(a==='see')see(b.pays[t.dataset.i].file)};
 async function see(url){const d=$('#dlg'),blob=await(await fetch(url)).blob(),u=URL.createObjectURL(blob);
- d.onclose=null;d.innerHTML=(url.startsWith('data:image')?`<img src="${u}" alt="Receipt">`:`<p><a href="${u}" target="_blank">Open PDF receipt</a></p>`)+'<form method="dialog"><button>Close</button></form>';d.showModal()}
+ d.onclose=null;d.innerHTML=`<div class="dialog-panel"><div class="dialog-head"><h2>Receipt</h2><form method="dialog"><button class="dialog-close" aria-label="Close">×</button></form></div>`+(url.startsWith('data:image')?`<img src="${u}" alt="Receipt">`:`<p><a href="${u}" target="_blank">Open PDF receipt</a></p>`)+'<div class="dialog-footer"><form method="dialog"><button class="main">Close</button></form></div></div>';d.showModal()}
 $('#pick').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!paying)return;
  try{const file=await shrink(f);if(dueOf(paying.b)===paying.due)pay(paying.b,file)}catch{alert('Could not read that file. Try a screenshot or PDF.')}};
 $('#restore').onchange=async e=>{$('#menu').open=false;const f=e.target.files[0];e.target.value='';if(!f)return;

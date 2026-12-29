@@ -242,48 +242,15 @@
       box-shadow: 0 1px 4px rgba(20, 49, 61, 0.1);
     }
 
-    .row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
-
-    .row > button, .row > .btn {
-      margin: 0;
-      height: 38px;
-      min-height: 38px;
-      padding: 0 12px;
-      font-size: 0.84rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      white-space: nowrap;
-    }
-
-    @media (max-width: 520px) {
-      .row {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-      }
-      .row > button.main {
-        grid-column: 1 / -1;
-      }
-      .row > button, .row > .btn {
-        width: 100%;
-        padding: 0 10px;
-      }
-    }
-
+    /* Compact, balanced bill card matching the preview */
     .bill {
       display: grid;
-      grid-template-columns: 64px minmax(0, 1fr);
+      grid-template-columns: 58px minmax(0, 1fr);
       gap: 14px;
       background: var(--card);
       border: 1px solid var(--line);
       border-left: 4px solid var(--acc);
-      padding: 16px;
+      padding: 13px 15px;
       margin: 10px 0;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
@@ -297,7 +264,7 @@
       border-right: 1px solid var(--line);
       padding-right: 12px;
       color: var(--mute);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       display: flex;
@@ -308,17 +275,87 @@
     .date b {
       display: block;
       font-family: "Fraunces", Georgia, serif;
-      font-size: 1.7rem;
+      font-size: 1.6rem;
       font-weight: 600;
       line-height: 1.1;
       color: var(--ink);
       margin-top: 2px;
     }
 
-    .bill b { font-variant-numeric: tabular-nums; }
+    .bill-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .bill-head b {
+      font-weight: 700;
+      font-size: 1rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .bill-head .amt {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .bill-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--acc-soft);
+      color: var(--acc);
+    }
+
+    .pill.late {
+      background: color-mix(in srgb, var(--late) 16%, transparent);
+      color: var(--late);
+    }
+
+    .pill.soon {
+      background: color-mix(in srgb, var(--soon) 18%, transparent);
+      color: var(--soon);
+    }
+
     .late { color: var(--late); font-weight: 600; }
     .soon { color: var(--soon); font-weight: 600; }
     small { color: var(--mute); }
+
+    .row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .row > button, .row > .btn {
+      margin: 0;
+      height: 34px;
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 0.81rem;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex: 0 1 auto;
+    }
 
     /* Dialog with inner .dialog-panel wrapper to prevent iOS/WebKit padding collapse */
     dialog {

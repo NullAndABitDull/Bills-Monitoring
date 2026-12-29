@@ -15,6 +15,10 @@ nav,.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}[aria-pressed=true]{bo
 .late{color:var(--late)}.soon{color:var(--soon)}small{color:var(--mute)}
 dialog{background:var(--bg);color:var(--ink);border:0;border-radius:16px;width:92%;max-width:420px;max-height:85vh}
 label{display:block;margin:8px 0}label>input,label>select{width:100%}img{max-width:100%}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;height:44px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.row>button,.row>.btn{margin:0;height:44px;display:inline-flex;align-items:center;justify-content:center}
+.thumb{display:block;padding:0;margin-top:8px;width:72px;height:96px;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:cover;display:block}
 </style></head><body>
 <header><h1>Bills</h1><p id="sum"></p></header>
 <button class="main" id="add">Add bill</button>

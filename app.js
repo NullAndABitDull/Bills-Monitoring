@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);
-let bills=[],db,view='All',paying;
+let bills=[],db,view='All',only,paying;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 function dueOf(b,k=b.k){const d=parse(b.start),n=b.n*k;
@@ -22,16 +22,17 @@ function render(){
  $('#nav').innerHTML=['All','Recurring','One-off','Paid'].map(v=>`<button data-v="${v}" aria-pressed="${v===view}">${v}</button>`).join('');
  let h='';
  if(view==='Paid'){
-  h=bills.flatMap(b=>b.pays.map((p,i)=>({b,p,i}))).sort((x,y)=>y.p.on.localeCompare(x.p.on)).map(({b,p,i})=>card(p.due,`<b>${esc(b.name)}</b> ${peso(p.amt)}<br><small>Paid ${p.on}</small>
+  h=bills.filter(b=>!only||b.id===only).flatMap(b=>b.pays.map((p,i)=>({b,p,i}))).sort((x,y)=>y.p.on.localeCompare(x.p.on)).map(({b,p,i})=>card(p.due,`<b>${esc(b.name)}</b> ${peso(p.amt)}<br><small>Paid ${p.on}</small>${p.file?.startsWith('data:image')?`<button class="thumb" data-a="see" data-id="${b.id}" data-i="${i}" aria-label="View receipt"><img src="${p.file}" alt=""></button>`:''}
    <div class="row">${p.file?`<button data-a="see" data-id="${b.id}" data-i="${i}">View receipt</button>`:''}${i===b.pays.length-1?`<button data-a="undo" data-id="${b.id}">Undo</button>`:''}<button data-a="del" data-id="${b.id}">Delete bill</button></div>`)).join('');
  }else{
   h=open.filter(b=>view==='All'||(view==='Recurring')===(b.rep!=='none')).map(b=>{const due=dueOf(b),n=days(due);
    const s=n<0?['late',`Overdue by ${-n} day(s)`]:n===0?['soon','Due today']:n<=3?['soon',`Due in ${n} day(s)`]:['',`Upcoming, in ${n} days`];
    const r=b.rep==='none'?'One-off':`Every ${b.n} ${({d:'day',w:'week',m:'month'})[b.rep]}(s)`;
    return card(due,`<b>${esc(b.name)}</b> ${peso(b.amt)}<br><span class="${s[0]}">${s[1]}</span> <small>· ${r}</small>
-    <div class="row">${[['rcpt','Upload receipt','main'],['paid','Paid, no receipt'],['cal','Add to Calendar'],['edit','Edit']].map(([a,t,c])=>`<button class="${c||''}" data-a="${a}" data-id="${b.id}">${t}</button>`).join('')}</div>`)}).join('');
+    <div class="row">${[['rcpt','Upload receipt','main'],['paid','Paid, no receipt'],['cal','Add to Calendar'],['hist','History'],['edit','Edit']].map(([a,t,c])=>`<button class="${c||''}" data-a="${a}" data-id="${b.id}">${t}</button>`).join('')}</div>`)}).join('');
  }
- $('#list').innerHTML=h||`<p>${view==='Paid'?'No payments yet.':'No unpaid bills here. Tap Add bill to add one.'}</p>`}
+ const one=view==='Paid'&&bills.find(b=>b.id===only);
+ $('#list').innerHTML=(one?`<h2>${esc(one.name)} history</h2>`:'')+(h||`<p>${view==='Paid'?'No payments yet.':'No unpaid bills here. Tap Add bill to add one.'}</p>`)}
 function card(due,body){const d=parse(due);return `<article class="bill"><div class="date">${d.toLocaleString('en',{month:'short'})}<b>${d.getDate()}</b></div><div>${body}</div></article>`}
 
 function pay(b,file){const due=dueOf(b);b.pays.push({due,amt:b.amt,on:iso(new Date()),file});if(b.rep!=='none')b.k++;save()}
@@ -74,9 +75,10 @@ async function shrink(f){if(!f.type.startsWith('image/'))return read(f);
 document.onclick=e=>{const t=e.target.closest('button');if(!t||t.closest('dialog'))return;
  if(t.id==='add')return form();
  if(t.id==='backup')return send(JSON.stringify({app:'bills',bills}),'bills-backup-'+iso(new Date())+'.json','application/json');
- if(t.dataset.v){view=t.dataset.v;return render()}
+ if(t.dataset.v){view=t.dataset.v;only=null;return render()}
  const b=bills.find(x=>x.id===t.dataset.id),a=t.dataset.a;if(!b)return;
  if(a==='edit')form(b);
+ if(a==='hist'){view='Paid';only=b.id;render();scrollTo(0,0)}
  if(a==='cal')send(ics(b),'bill.ics','text/calendar');
  if(a==='rcpt'){paying={b,due:dueOf(b)};$('#pick').click()}
  if(a==='paid'&&confirm('Mark as paid without a receipt?'))pay(b);

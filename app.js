@@ -72,8 +72,10 @@ async function shrink(f){if(!f.type.startsWith('image/'))return read(f);
  const s=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;
  c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
 
-document.onclick=e=>{const t=e.target.closest('button');if(!t||t.closest('dialog'))return;
+document.onclick=e=>{if(!e.target.closest('#menu'))$('#menu').open=false;const t=e.target.closest('button');if(!t||t.closest('dialog'))return;
  if(t.id==='add')return form();
+ if(t.closest('#menu'))$('#menu').open=false;
+ if(t.id==='clear'){if(prompt('This deletes all bills, history and receipts on this phone. Back up first if unsure. Type DELETE to confirm.')?.trim().toUpperCase()==='DELETE'){bills=[];view='All';only=null;save()}return}
  if(t.id==='backup')return send(JSON.stringify({app:'bills',bills}),'bills-backup-'+iso(new Date())+'.json','application/json');
  if(t.dataset.v){view=t.dataset.v;only=null;return render()}
  const b=bills.find(x=>x.id===t.dataset.id),a=t.dataset.a;if(!b)return;
@@ -89,7 +91,7 @@ async function see(url){const d=$('#dlg'),blob=await(await fetch(url)).blob(),u=
  d.onclose=null;d.innerHTML=(url.startsWith('data:image')?`<img src="${u}" alt="Receipt">`:`<p><a href="${u}" target="_blank">Open PDF receipt</a></p>`)+'<form method="dialog"><button>Close</button></form>';d.showModal()}
 $('#pick').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!paying)return;
  try{const file=await shrink(f);if(dueOf(paying.b)===paying.due)pay(paying.b,file)}catch{alert('Could not read that file. Try a screenshot or PDF.')}};
-$('#restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+$('#restore').onchange=async e=>{$('#menu').open=false;const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const j=JSON.parse(await f.text());if(j.app!=='bills'||!Array.isArray(j.bills))throw 0;
   if(confirm('Replace everything here with this backup?')){bills=j.bills;save()}}catch{alert('That is not a Bills backup file.')}};
 

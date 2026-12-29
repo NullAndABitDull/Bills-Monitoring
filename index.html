@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bills</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#eef2f4;--card:#fff;--ink:#14313d;--mute:#5b7079;--acc:#0f6e6a;--late:#b3261e;--soon:#8f5b00;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a20;--card:#172830;--ink:#e6f0f2;--mute:#9db1b8;--acc:#5cc8c0;--late:#ff8a80;--soon:#f0bd5c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);max-width:600px;margin:auto}
+h1{font-size:2rem;margin:0}header p{margin:0 0 14px;color:var(--mute)}
+button,input,select,.btn{font:inherit;color:inherit;background:var(--card);border:1px solid #8886;border-radius:10px;padding:9px 12px;min-height:42px}
+.main{background:var(--acc);color:var(--bg);border:0;font-weight:600}
+nav,.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}[aria-pressed=true]{border:2px solid var(--acc);font-weight:700}
+.bill{display:grid;grid-template-columns:54px 1fr;gap:12px;background:var(--card);padding:12px;margin:10px 0;border-radius:6px 14px 14px 6px}
+.date{text-align:center;border-right:2px dashed #8886;padding-right:10px;color:var(--mute)}.date b{display:block;font-size:1.6rem;color:var(--ink)}
+.late{color:var(--late)}.soon{color:var(--soon)}small{color:var(--mute)}
+dialog{background:var(--bg);color:var(--ink);border:0;border-radius:16px;width:92%;max-width:420px;max-height:85vh}
+label{display:block;margin:8px 0}label>input,label>select{width:100%}img{max-width:100%}
+</style></head><body>
+<header><h1>Bills</h1><p id="sum"></p></header>
+<button class="main" id="add">Add bill</button>
+<nav id="nav"></nav><main id="list"></main>
+<div class="row"><button id="backup">Back up</button><label class="btn">Restore<input id="restore" type="file" accept=".json,application/json" hidden></label></div>
+<input id="pick" type="file" accept="image/*,application/pdf" hidden>
+<dialog id="dlg"></dialog>
+<script src="app.js"></script></body></html>

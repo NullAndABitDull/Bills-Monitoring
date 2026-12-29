@@ -18,7 +18,7 @@ const active=b=>!(b.rep==='none'&&b.pays.length);
 function render(){
  const open=bills.filter(active).sort((a,b)=>dueOf(a).localeCompare(dueOf(b)));
  const near=open.filter(b=>days(dueOf(b))<=7);
- $('#sum').textContent=peso(near.reduce((t,b)=>t+ +b.amt,0))+' overdue or due within 7 days';
+ $('#sum').textContent=peso(near.reduce((t,b)=>t+ +b.amt,0));
  $('#nav').innerHTML=['All','Recurring','One-off','Paid'].map(v=>`<button data-v="${v}" aria-pressed="${v===view}">${v}</button>`).join('');
  let h='';
  if(view==='Paid'){
@@ -29,7 +29,7 @@ function render(){
    const s=n<0?['late',`Overdue by ${-n} day(s)`]:n===0?['soon','Due today']:n<=3?['soon',`Due in ${n} day(s)`]:['',`Upcoming, in ${n} days`];
    const r=b.rep==='none'?'One-off':`Every ${b.n} ${({d:'day',w:'week',m:'month'})[b.rep]}(s)`;
    return card(due,`<b>${esc(b.name)}</b> ${peso(b.amt)}<br><span class="${s[0]}">${s[1]}</span> <small>· ${r}</small>
-    <div class="row">${[['rcpt','Upload receipt','main'],['paid','Paid, no receipt'],['cal','Add to Calendar'],['hist','History'],['edit','Edit']].map(([a,t,c])=>`<button class="${c||''}" data-a="${a}" data-id="${b.id}">${t}</button>`).join('')}</div>`)}).join('');
+    <div class="row">${[['rcpt','Upload receipt','main'],['paid','Mark Paid'],['cal','Add to Calendar'],['hist','History'],['edit','Edit']].map(([a,t,c])=>`<button class="${c||''}" data-a="${a}" data-id="${b.id}">${t}</button>`).join('')}</div>`)}).join('');
  }
  const one=view==='Paid'&&bills.find(b=>b.id===only);
  $('#list').innerHTML=(one?`<h2>${esc(one.name)} history</h2>`:'')+(h||`<p>${view==='Paid'?'No payments yet.':'No unpaid bills here. Tap Add bill to add one.'}</p>`)}

@@ -28,6 +28,36 @@ function toggleTheme(){
  syncThemeBtn();
 }
 
+
+function syncGlide(container, selector, instant=false){
+ if(!container)return;
+ container.classList.add('has-glide');
+ let pill=container.querySelector('.glide-pill');
+ if(!pill){
+  pill=document.createElement('span');
+  pill.className='glide-pill';
+  pill.setAttribute('aria-hidden','true');
+  container.prepend(pill);
+ }
+ const activeBtn=container.querySelector(selector+'[aria-pressed="true"]');
+ if(!activeBtn){pill.style.opacity='0';return}
+ pill.style.opacity='1';
+ const x=activeBtn.offsetLeft,y=activeBtn.offsetTop,w=activeBtn.offsetWidth,h=activeBtn.offsetHeight;
+ if(instant){
+  const prev=pill.style.transition;
+  pill.style.transition='none';
+  pill.style.transform=`translate3d(${x}px,${y}px,0)`;
+  pill.style.width=w+'px';
+  pill.style.height=h+'px';
+  pill.getBoundingClientRect();
+  pill.style.transition=prev||'';
+ }else{
+  pill.style.transform=`translate3d(${x}px,${y}px,0)`;
+  pill.style.width=w+'px';
+  pill.style.height=h+'px';
+ }
+}
+
 function render(){
  const scopeOf=b=>(b.scope==='non-personal'?'non-personal':'personal');
  const matchScope=b=>scopeFilter==='All'||scopeOf(b)===scopeFilter;
@@ -40,9 +70,15 @@ function render(){
  if(scopeLbl)kpiParts.push(scopeLbl);
  if(catFilter!=='All')kpiParts.push(catFilter);
  $('#sum-label').textContent=kpiParts.join(' · ');
- $('#scope-bar').innerHTML=[['All','All'],['personal','Personal'],['non-personal','Non-personal']].map(([v,t])=>`<button class="scope-chip" data-scope="${v}" aria-pressed="${scopeFilter===v}">${t}</button>`).join('');
+ const scopeEl=$('#scope-bar');
+ if(!scopeEl.querySelector('button'))scopeEl.innerHTML=[['All','All'],['personal','Personal'],['non-personal','Non-personal']].map(([v,t])=>`<button class="scope-chip" data-scope="${v}" aria-pressed="${scopeFilter===v}">${t}</button>`).join('');
+ else scopeEl.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.scope===scopeFilter)));
+ syncGlide(scopeEl,'.scope-chip');
  $('#sum').textContent=peso(near.reduce((t,b)=>t+ +b.amt,0));
- $('#nav').innerHTML=['All','Recurring','One-off','Paid'].map(v=>`<button data-v="${v}" aria-pressed="${v===view}">${v}</button>`).join('');
+ const navEl=$('#nav');
+ if(!navEl.querySelector('button'))navEl.innerHTML=['All','Recurring','One-off','Paid'].map(v=>`<button data-v="${v}" aria-pressed="${v===view}">${v}</button>`).join('');
+ else navEl.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.v===view)));
+ syncGlide(navEl,'button');
  // Category filter pills with counts
  const chipCounts={};
  allOpen.forEach(b=>{if(b.cat)chipCounts[b.cat]=(chipCounts[b.cat]||0)+1});
@@ -208,4 +244,5 @@ $('#restore').onchange=async e=>{$('#menu').open=false;const f=e.target.files[0]
  render();
  navigator.storage?.persist?.()}catch{document.body.textContent='Could not open your saved bills. Close the app and reopen it.'}})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db)render()});
+window.addEventListener('resize',()=>{syncGlide($('#nav'),'button',true);syncGlide($('#scope-bar'),'.scope-chip',true)});
 navigator.serviceWorker?.register('sw.js').then(r=>r.update()).catch(()=>{});

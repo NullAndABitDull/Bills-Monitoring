@@ -1,4 +1,4 @@
-const C='bills-v13',F=['./','index.html','app.js','manifest.json','icon.png'];
+const C='bills-v14',F=['./','index.html','app.js','manifest.json','icon.png'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil(caches.open(C).then(async c=>{

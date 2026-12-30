@@ -78,11 +78,10 @@ function ics(b){const due=dueOf(b),day=+b.start.slice(8),ymd=due.replace(/-/g,''
  let rule='';
  if(b.rep!=='none'){rule='RRULE:FREQ='+({d:'DAILY',w:'WEEKLY',m:'MONTHLY'})[b.rep]+';INTERVAL='+b.n;
   if(b.rep==='m'&&day>28)rule+=';BYMONTHDAY='+Array.from({length:day-27},(_,i)=>28+i)+';BYSETPOS=-1'}
- const title=('Pay '+b.name+' '+peso(b.amt)).replace(/([\;,])/g,'\$1');
+ const title=('Pay '+b.name+' '+peso(b.amt)).replace(/([\\;,])/g,'\\$1');
  const alarm=t=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:'+t,'END:VALARM'];
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Bills//EN','BEGIN:VEVENT','UID:'+b.id+'@bills','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),
- 'DTSTART:'+ymd+'T090000','DURATION:PT15M','SUMMARY:'+title,rule,...alarm('-P3D'),...alarm('-P1D'),...alarm('PT0M'),'END:VEVENT','END:VCALENDAR'].filter(Boolean).join('
-')}
+ 'DTSTART:'+ymd+'T090000','DURATION:PT15M','SUMMARY:'+title,rule,...alarm('-P3D'),...alarm('-P1D'),...alarm('PT0M'),'END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n')}
 function send(text,name,type){const file=new File([text],name,{type});
  if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')download(file)});
  download(file)}

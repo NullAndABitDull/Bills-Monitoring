@@ -12,39 +12,48 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #eef2f4;
-      --surface: #f7f9fa;
-      --card: #ffffff;
-      --ink: #14313d;
-      --mute: #5b7079;
-      --line: color-mix(in srgb, var(--ink) 12%, transparent);
-      --acc: #0f6e6a;
-      --acc-ink: #ffffff;
-      --acc-soft: color-mix(in srgb, var(--acc) 10%, transparent);
-      --gold: #8c6d3f;
-      --late: #b3261e;
-      --soon: #8f5b00;
+      /* Day Mode — Old Money Navy & Warm Parchment */
+      --bg: #f3ede2;
+      --surface: #eae2d3;
+      --card: #fdfbf7;
+      --ink: #1a2433;
+      --mute: #5c636e;
+      --line: #d4c4a8;
+      --line-strong: #c2ae8a;
+      --acc: #18273c;
+      --acc-ink: #fdfbf7;
+      --acc-soft: rgba(24, 39, 60, 0.08);
+      --gold: #a48248;
+      --gold-soft: rgba(164, 130, 72, 0.16);
+      --late: #7d2828;
+      --late-soft: rgba(125, 40, 40, 0.14);
+      --soon: #9c7a42;
+      --soon-soft: rgba(156, 122, 66, 0.18);
       --radius: 16px;
-      --shadow: 0 1px 2px rgba(20, 49, 61, 0.04), 0 10px 28px -18px rgba(20, 49, 61, 0.22);
-      color-scheme: light dark;
+      --shadow: 0 1px 3px rgba(24, 39, 60, 0.06), 0 10px 24px -18px rgba(24, 39, 60, 0.25);
+      color-scheme: light;
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0e1a20;
-        --surface: #132229;
-        --card: #172830;
-        --ink: #e6f0f2;
-        --mute: #9db1b8;
-        --line: color-mix(in srgb, var(--ink) 14%, transparent);
-        --acc: #5cc8c0;
-        --acc-ink: #092022;
-        --acc-soft: color-mix(in srgb, var(--acc) 14%, transparent);
-        --gold: #d6b47a;
-        --late: #ff8a80;
-        --soon: #f0bd5c;
-        --shadow: 0 14px 32px -20px rgba(0, 0, 0, 0.65);
-      }
+    html[data-theme="dark"] {
+      /* Night Mode — Deep Midnight Navy & Brushed Gold */
+      --bg: #0f1722;
+      --surface: #15202e;
+      --card: #192534;
+      --ink: #f0ebe1;
+      --mute: #9da6b2;
+      --line: #3b4654;
+      --line-strong: #c5a365;
+      --acc: #c5a365;
+      --acc-ink: #0f1722;
+      --acc-soft: rgba(197, 163, 101, 0.15);
+      --gold: #c5a365;
+      --gold-soft: rgba(197, 163, 101, 0.2);
+      --late: #e07a7a;
+      --late-soft: rgba(165, 58, 58, 0.28);
+      --soon: #d8b878;
+      --soon-soft: rgba(197, 163, 101, 0.22);
+      --shadow: 0 14px 32px -20px rgba(0, 0, 0, 0.72);
+      color-scheme: dark;
     }
 
     * { box-sizing: border-box; }
@@ -53,11 +62,12 @@
     body {
       font: 400 15.5px/1.5 "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background:
-        radial-gradient(900px 420px at 85% -10%, var(--acc-soft), transparent 65%),
+        radial-gradient(900px 420px at 85% -10%, var(--gold-soft), transparent 62%),
         var(--bg);
       color: var(--ink);
       padding: calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 40px);
       min-height: 100dvh;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .shell {
@@ -92,6 +102,7 @@
       height: 40px;
       border-radius: 12px;
       object-fit: cover;
+      border: 1px solid var(--line-strong);
       box-shadow: var(--shadow);
       flex-shrink: 0;
     }
@@ -116,7 +127,7 @@
     .eyebrow {
       font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       color: var(--gold);
       font-weight: 700;
     }
@@ -130,7 +141,7 @@
 
     .kpi {
       background: var(--card);
-      border: 1px solid var(--line);
+      border: 1px solid var(--line-strong);
       border-radius: 14px;
       padding: 14px 16px;
       box-shadow: var(--shadow);
@@ -147,9 +158,10 @@
     }
 
     .kpi-val {
-      font-size: 1.35rem;
-      line-height: 1.25;
-      font-weight: 700;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.55rem;
+      line-height: 1.2;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.01em;
       white-space: normal;
@@ -183,13 +195,13 @@
     .main {
       background: var(--acc);
       color: var(--acc-ink);
-      border: 0;
+      border: 1px solid var(--acc);
       font-weight: 600;
-      box-shadow: 0 8px 20px -10px var(--acc);
+      box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.35);
     }
 
     .main:hover {
-      filter: brightness(1.05);
+      filter: brightness(1.06);
     }
 
     .toolbar {
@@ -203,6 +215,7 @@
 
     #add {
       min-width: 150px;
+      border: 1px solid var(--gold);
     }
 
     @media (max-width: 520px) {
@@ -236,68 +249,34 @@
     }
 
     nav button[aria-pressed="true"] {
-      background: var(--card);
-      color: var(--ink);
+      background: var(--acc);
+      color: var(--acc-ink);
       font-weight: 700;
-      box-shadow: 0 1px 4px rgba(20, 49, 61, 0.1);
-    }
-
-    .row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
-
-    .row > button, .row > .btn {
-      margin: 0;
-      height: 38px;
-      min-height: 38px;
-      padding: 0 12px;
-      font-size: 0.84rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      white-space: nowrap;
-    }
-
-    @media (max-width: 520px) {
-      .row {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-      }
-      .row > button.main {
-        grid-column: 1 / -1;
-      }
-      .row > button, .row > .btn {
-        width: 100%;
-        padding: 0 10px;
-      }
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
     }
 
     .bill {
       display: grid;
-      grid-template-columns: 64px minmax(0, 1fr);
+      grid-template-columns: 58px minmax(0, 1fr);
       gap: 14px;
       background: var(--card);
-      border: 1px solid var(--line);
+      border: 1px solid var(--line-strong);
       border-left: 4px solid var(--acc);
-      padding: 16px;
+      padding: 13px 15px;
       margin: 10px 0;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
     }
 
     .bill:has(.late) { border-left-color: var(--late); }
-    .bill:has(.soon) { border-left-color: var(--soon); }
+    .bill:has(.soon) { border-left-color: var(--gold); }
 
     .date {
       text-align: center;
       border-right: 1px solid var(--line);
       padding-right: 12px;
       color: var(--mute);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       display: flex;
@@ -308,17 +287,87 @@
     .date b {
       display: block;
       font-family: "Fraunces", Georgia, serif;
-      font-size: 1.7rem;
+      font-size: 1.6rem;
       font-weight: 600;
       line-height: 1.1;
       color: var(--ink);
       margin-top: 2px;
     }
 
-    .bill b { font-variant-numeric: tabular-nums; }
+    .bill-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .bill-head b {
+      font-weight: 700;
+      font-size: 1rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .bill-head .amt {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .bill-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--acc-soft);
+      color: var(--ink);
+    }
+
+    .pill.late {
+      background: var(--late-soft);
+      color: var(--late);
+    }
+
+    .pill.soon {
+      background: var(--soon-soft);
+      color: var(--soon);
+    }
+
     .late { color: var(--late); font-weight: 600; }
     .soon { color: var(--soon); font-weight: 600; }
     small { color: var(--mute); }
+
+    .row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .row > button, .row > .btn {
+      margin: 0;
+      height: 34px;
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 0.81rem;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex: 0 1 auto;
+    }
 
     /* Dialog with inner .dialog-panel wrapper to prevent iOS/WebKit padding collapse */
     dialog {
@@ -332,16 +381,16 @@
     }
 
     dialog::backdrop {
-      background: rgba(10, 22, 28, 0.58);
+      background: rgba(10, 18, 28, 0.62);
       backdrop-filter: blur(4px);
     }
 
     .dialog-panel {
       background: var(--card);
-      border: 1px solid var(--line);
+      border: 1px solid var(--line-strong);
       border-radius: 20px;
       padding: 24px 24px 28px;
-      box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.5);
       max-height: 88vh;
       overflow-y: auto;
     }
@@ -445,7 +494,7 @@
     summary {
       list-style: none;
       background: var(--card);
-      border: 1px solid var(--line);
+      border: 1px solid var(--line-strong);
       border-radius: 12px;
       padding: 9px 14px;
       min-height: 42px;
@@ -457,22 +506,22 @@
 
     summary::-webkit-details-marker { display: none; }
 
-    #menu div {
+    #menu div.menu-list {
       position: absolute;
       right: 0;
       top: calc(100% + 8px);
       z-index: 40;
-      width: 212px;
+      width: 224px;
       display: grid;
       gap: 6px;
       padding: 10px;
       background: var(--card);
-      border: 1px solid var(--line);
+      border: 1px solid var(--line-strong);
       border-radius: 14px;
-      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.45);
     }
 
-    #menu div > * {
+    #menu div.menu-list > * {
       margin: 0;
       width: 100%;
       height: 42px;
@@ -482,10 +531,12 @@
       gap: 10px;
       padding: 0 12px;
       background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
       font-size: 0.92rem;
     }
 
-    #menu div svg {
+    #menu div.menu-list svg {
       width: 16px;
       height: 16px;
       flex-shrink: 0;
@@ -496,8 +547,59 @@
       stroke-linejoin: round;
     }
 
+    #theme-toggle {
+      justify-content: space-between;
+    }
+
+    .toggle-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .switch {
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--line);
+      position: relative;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--card);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+      transition: transform 0.2s ease;
+    }
+
+    html[data-theme="dark"] .switch {
+      background: var(--gold);
+    }
+
+    html[data-theme="dark"] .switch::after {
+      transform: translateX(16px);
+      background: #0f1722;
+    }
+
     #clear { color: var(--late); }
   </style>
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('bills-theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <div class="shell">
@@ -512,7 +614,14 @@
         </div>
         <details id="menu">
           <summary>Settings ▾</summary>
-          <div>
+          <div class="menu-list">
+            <button id="theme-toggle" type="button" role="switch" aria-checked="false">
+              <span class="toggle-left">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <span>Night Mode</span>
+              </span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
             <button id="backup">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>Back up</span>

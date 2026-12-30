@@ -15,6 +15,18 @@ function save(){const t=db.transaction('s','readwrite');t.objectStore('s').put(b
  t.onabort=()=>alert('Not saved. Your iPhone may be out of storage.');render()}
 const active=b=>!(b.rep==='none'&&b.pays.length);
 
+function syncThemeBtn(){
+ const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+ $('#theme-toggle')?.setAttribute('aria-checked',String(isDark));
+}
+function toggleTheme(){
+ const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+ const next=isDark?'light':'dark';
+ document.documentElement.setAttribute('data-theme',next);
+ try{localStorage.setItem('bills-theme',next)}catch{}
+ syncThemeBtn();
+}
+
 function render(){
  const open=bills.filter(active).sort((a,b)=>dueOf(a).localeCompare(dueOf(b)));
  const near=open.filter(b=>days(dueOf(b))<=7);
@@ -22,14 +34,14 @@ function render(){
  $('#nav').innerHTML=['All','Recurring','One-off','Paid'].map(v=>`<button data-v="${v}" aria-pressed="${v===view}">${v}</button>`).join('');
  let h='';
  if(view==='Paid'){
-  h=bills.filter(b=>!only||b.id===only).flatMap(b=>b.pays.map((p,i)=>({b,p,i}))).sort((x,y)=>y.p.on.localeCompare(x.p.on)).map(({b,p,i})=>card(p.due,`<b>${esc(b.name)}</b> ${peso(p.amt)}<br><small>Paid ${p.on}</small>${p.file?.startsWith('data:image')?`<button class="thumb" data-a="see" data-id="${b.id}" data-i="${i}" aria-label="View receipt"><img src="${p.file}" alt=""></button>`:''}
-   <div class="row">${p.file?`<button data-a="see" data-id="${b.id}" data-i="${i}">View receipt</button>`:''}${i===b.pays.length-1?`<button data-a="undo" data-id="${b.id}">Undo</button>`:''}<button data-a="del" data-id="${b.id}">Delete bill</button></div>`)).join('');
+  h=bills.filter(b=>!only||b.id===only).flatMap(b=>b.pays.map((p,i)=>({b,p,i}))).sort((x,y)=>y.p.on.localeCompare(x.p.on)).map(({b,p,i})=>card(p.due,`<div class="bill-head"><b>${esc(b.name)}</b><b class="amt">${peso(p.amt)}</b></div><div class="bill-meta"><small>Paid ${p.on}</small></div>${p.file?.startsWith('data:image')?`<button class="thumb" data-a="see" data-id="${b.id}" data-i="${i}" aria-label="View receipt"><img src="${p.file}" alt=""></button>`:''}
+   <div class="row">${p.file?`<button data-a="see" data-id="${b.id}" data-i="${i}">View receipt</button>`:''}${i===b.pays.length-1?`<button data-a="undo" data-id="${b.id}">Undo</button>`:''}<button data-a="del" data-id="${b.id}">Delete</button></div>`)).join('');
  }else{
   h=open.filter(b=>view==='All'||(view==='Recurring')===(b.rep!=='none')).map(b=>{const due=dueOf(b),n=days(due);
-   const s=n<0?['late',`Overdue by ${-n} day(s)`]:n===0?['soon','Due today']:n<=3?['soon',`Due in ${n} day(s)`]:['',`Upcoming, in ${n} days`];
-   const r=b.rep==='none'?'One-off':`Every ${b.n} ${({d:'day',w:'week',m:'month'})[b.rep]}(s)`;
-   return card(due,`<b>${esc(b.name)}</b> ${peso(b.amt)}<br><span class="${s[0]}">${s[1]}</span> <small>· ${r}</small>
-    <div class="row">${[['rcpt','Upload receipt','main'],['paid','Mark Paid'],['cal','Add to Calendar'],['hist','History'],['edit','Edit']].map(([a,t,c])=>`<button class="${c||''}" data-a="${a}" data-id="${b.id}">${t}</button>`).join('')}</div>`)}).join('');
+   const s=n<0?['late',`Overdue ${-n}d`]:n===0?['soon','Due today']:n<=3?['soon',`Due in ${n}d`]:['',`In ${n} days`];
+   const r=b.rep==='none'?'One-off':`Every ${b.n} ${({d:'day',w:'week',m:'month'})[b.rep]}${b.n>1?'s':''}`;
+   return card(due,`<div class="bill-head"><b>${esc(b.name)}</b><b class="amt">${peso(b.amt)}</b></div><div class="bill-meta"><span class="pill ${s[0]}">${s[1]}</span><small>· ${r}</small></div>
+    <div class="row">${[['rcpt','Upload receipt','main'],['paid','Mark Paid'],['cal','Calendar'],['hist','History'],['edit','Edit']].map(([a,t,c])=>`<button class="${c||''}" data-a="${a}" data-id="${b.id}">${t}</button>`).join('')}</div>`)}).join('');
  }
  const one=view==='Paid'&&bills.find(b=>b.id===only);
  $('#list').innerHTML=(one?`<h2>${esc(one.name)} history</h2>`:'')+(h||`<p>${view==='Paid'?'No payments yet.':'No unpaid bills here. Tap Add bill to add one.'}</p>`)}
@@ -66,10 +78,11 @@ function ics(b){const due=dueOf(b),day=+b.start.slice(8),ymd=due.replace(/-/g,''
  let rule='';
  if(b.rep!=='none'){rule='RRULE:FREQ='+({d:'DAILY',w:'WEEKLY',m:'MONTHLY'})[b.rep]+';INTERVAL='+b.n;
   if(b.rep==='m'&&day>28)rule+=';BYMONTHDAY='+Array.from({length:day-27},(_,i)=>28+i)+';BYSETPOS=-1'}
- const title=('Pay '+b.name+' '+peso(b.amt)).replace(/([\\;,])/g,'\\$1');
+ const title=('Pay '+b.name+' '+peso(b.amt)).replace(/([\;,])/g,'\$1');
  const alarm=t=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:'+t,'END:VALARM'];
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Bills//EN','BEGIN:VEVENT','UID:'+b.id+'@bills','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),
- 'DTSTART:'+ymd+'T090000','DURATION:PT15M','SUMMARY:'+title,rule,...alarm('-P3D'),...alarm('-P1D'),...alarm('PT0M'),'END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n')}
+ 'DTSTART:'+ymd+'T090000','DURATION:PT15M','SUMMARY:'+title,rule,...alarm('-P3D'),...alarm('-P1D'),...alarm('PT0M'),'END:VEVENT','END:VCALENDAR'].filter(Boolean).join('
+')}
 function send(text,name,type){const file=new File([text],name,{type});
  if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')download(file)});
  download(file)}
@@ -83,6 +96,7 @@ async function shrink(f){if(!f.type.startsWith('image/'))return read(f);
 
 document.onclick=e=>{if(!e.target.closest('#menu'))$('#menu').open=false;const t=e.target.closest('button');if(!t||t.closest('dialog'))return;
  if(t.id==='add')return form();
+ if(t.id==='theme-toggle'){toggleTheme();return}
  if(t.closest('#menu'))$('#menu').open=false;
  if(t.id==='clear'){if(prompt('This deletes all bills, history and receipts on this phone. Back up first if unsure. Type DELETE to confirm.')?.trim().toUpperCase()==='DELETE'){bills=[];view='All';only=null;save()}return}
  if(t.id==='backup')return send(JSON.stringify({app:'bills',bills}),'bills-backup-'+iso(new Date())+'.json','application/json');
@@ -104,7 +118,7 @@ $('#restore').onchange=async e=>{$('#menu').open=false;const f=e.target.files[0]
  try{const j=JSON.parse(await f.text());if(j.app!=='bills'||!Array.isArray(j.bills))throw 0;
   if(confirm('Replace everything here with this backup?')){bills=j.bills;save()}}catch{alert('That is not a Bills backup file.')}};
 
-(async()=>{try{const o=indexedDB.open('bills',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');db=await req(o);
+(async()=>{syncThemeBtn();try{const o=indexedDB.open('bills',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');db=await req(o);
  bills=await req(db.transaction('s').objectStore('s').get('bills'))||[];render();
  navigator.storage?.persist?.()}catch{document.body.textContent='Could not open your saved bills. Close the app and reopen it.'}})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db)render()});

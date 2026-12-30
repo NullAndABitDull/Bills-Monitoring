@@ -122,4 +122,4 @@ $('#restore').onchange=async e=>{$('#menu').open=false;const f=e.target.files[0]
  bills=await req(db.transaction('s').objectStore('s').get('bills'))||[];render();
  navigator.storage?.persist?.()}catch{document.body.textContent='Could not open your saved bills. Close the app and reopen it.'}})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db)render()});
-navigator.serviceWorker?.register('sw.js');
+navigator.serviceWorker?.register('sw.js').then(r=>r.update()).catch(()=>{});

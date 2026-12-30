@@ -257,7 +257,8 @@
 
     /* Scope Filter Strip (All / Personal / Non-personal) */
     .scope-bar {
-      display: inline-flex;
+      display: flex;
+      width: 100%;
       gap: 4px;
       padding: 3px;
       background: var(--surface);
@@ -279,6 +280,8 @@
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      flex: 1 1 0;
     }
 
     .scope-chip[aria-pressed="true"] {

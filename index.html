@@ -78,7 +78,7 @@
     header {
       padding-bottom: 18px;
       border-bottom: 1px solid var(--line);
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       position: relative;
       z-index: 20;
     }
@@ -210,7 +210,7 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     #add {
@@ -253,6 +253,51 @@
       color: var(--acc-ink);
       font-weight: 700;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    /* Scrollable Category Filter Strip (matches original layout seamlessly) */
+    .cat-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 12px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cat-bar::-webkit-scrollbar { display: none; }
+
+    .cat-chip {
+      min-height: 32px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--mute);
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cat-chip[aria-pressed="true"] {
+      background: var(--acc);
+      color: var(--acc-ink);
+      border-color: var(--acc);
+      font-weight: 600;
+    }
+
+    .cat-manage-chip {
+      background: transparent;
+      border-style: dashed;
+      border-color: var(--line-strong);
+      color: var(--gold);
+      font-weight: 600;
     }
 
     .bill {
@@ -318,7 +363,7 @@
     .bill-meta {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px 8px;
       flex-wrap: wrap;
       font-size: 0.82rem;
     }
@@ -342,6 +387,15 @@
     .pill.soon {
       background: var(--soon-soft);
       color: var(--soon);
+    }
+
+    .pill.cat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--mute);
+      font-weight: 500;
+      font-size: 0.73rem;
+      padding: 1px 8px;
     }
 
     .late { color: var(--late); font-weight: 600; }
@@ -440,6 +494,73 @@
       margin-top: 26px;
       padding-top: 16px;
       border-top: 1px solid var(--line);
+    }
+
+    /* Manage Categories UI inside dialog */
+    .cat-add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .cat-add-row input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .cat-list {
+      display: grid;
+      gap: 8px;
+      max-height: 46vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .cat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .cat-item-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .cat-item-name {
+      font-weight: 600;
+      font-size: 0.94rem;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .cat-item-count {
+      font-size: 0.78rem;
+      color: var(--mute);
+    }
+
+    .cat-item-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .cat-item-actions button {
+      min-height: 32px;
+      height: 32px;
+      padding: 0 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .cat-item-actions .cat-del {
+      color: var(--late);
     }
 
     label {
@@ -622,7 +743,11 @@
               </span>
               <span class="switch" aria-hidden="true"></span>
             </button>
-            <button id="backup">
+            <button id="manage-cats" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+              <span>Manage categories</span>
+            </button>
+            <button id="backup" type="button">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>Back up</span>
             </button>
@@ -631,7 +756,7 @@
               <span>Restore</span>
               <input id="restore" type="file" accept=".json,application/json" hidden>
             </label>
-            <button id="clear">
+            <button id="clear" type="button">
               <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
               <span>Clear data</span>
             </button>
@@ -640,7 +765,7 @@
       </div>
       <div class="kpis" aria-live="polite">
         <div class="kpi">
-          <div class="kpi-label">Due ≤ 7 days / Overdue</div>
+          <div class="kpi-label" id="sum-label">Due ≤ 7 days / Overdue</div>
           <div class="kpi-val" id="sum">₱0.00</div>
         </div>
       </div>
@@ -650,6 +775,8 @@
       <nav id="nav" aria-label="Bill views"></nav>
       <button class="main" id="add">+ Add bill</button>
     </div>
+
+    <div class="cat-bar" id="cat-bar" aria-label="Filter by category"></div>
 
     <main id="list"></main>
   </div>

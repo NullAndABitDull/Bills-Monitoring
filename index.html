@@ -255,6 +255,49 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
     }
 
+    /* Scope Filter Strip (All / Personal / Non-personal) */
+    .scope-bar {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .scope-chip {
+      border: 0;
+      background: transparent;
+      border-radius: 9px;
+      min-height: 30px;
+      height: 30px;
+      padding: 0 11px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--mute);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .scope-chip[aria-pressed="true"] {
+      background: var(--card);
+      color: var(--ink);
+      font-weight: 700;
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .pill.scope {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(164, 130, 72, 0.28);
+      font-weight: 600;
+      font-size: 0.72rem;
+      padding: 1px 8px;
+    }
+
     /* Scrollable Category Filter Strip (matches original layout seamlessly) */
     .cat-bar {
       display: flex;
@@ -776,6 +819,7 @@
       <button class="main" id="add">+ Add bill</button>
     </div>
 
+    <div class="scope-bar" id="scope-bar" aria-label="Filter by personal or non-personal"></div>
     <div class="cat-bar" id="cat-bar" aria-label="Filter by category"></div>
 
     <main id="list"></main>

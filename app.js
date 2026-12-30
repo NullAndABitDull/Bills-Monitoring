@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s);
 const DEFAULT_CATS=['Utilities','Education','Internet','Transport','Subscriptions','Rent & Living'];
-let bills=[],cats=[...DEFAULT_CATS],db,view='All',catFilter='All',only,paying;
+let bills=[],cats=[...DEFAULT_CATS],db,view='All',catFilter='All',scopeFilter='All',only,paying;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 function dueOf(b,k=b.k){const d=parse(b.start),n=b.n*k;
@@ -29,11 +29,18 @@ function toggleTheme(){
 }
 
 function render(){
- const allOpen=bills.filter(active).sort((a,b)=>dueOf(a).localeCompare(dueOf(b)));
+ const scopeOf=b=>(b.scope==='non-personal'?'non-personal':'personal');
+ const matchScope=b=>scopeFilter==='All'||scopeOf(b)===scopeFilter;
  const matchCat=b=>catFilter==='All'||(b.cat||'')===catFilter;
- const open=allOpen.filter(matchCat);
+ const allOpen=bills.filter(active).sort((a,b)=>dueOf(a).localeCompare(dueOf(b)));
+ const open=allOpen.filter(b=>matchScope(b)&&matchCat(b));
  const near=open.filter(b=>days(dueOf(b))<=7);
- $('#sum-label').textContent=catFilter==='All'?'Due ≤ 7 days / Overdue':`Due ≤ 7 days · ${catFilter}`;
+ const scopeLbl=scopeFilter==='personal'?'Personal':scopeFilter==='non-personal'?'Non-personal':'';
+ const kpiParts=['Due ≤ 7 days / Overdue'];
+ if(scopeLbl)kpiParts.push(scopeLbl);
+ if(catFilter!=='All')kpiParts.push(catFilter);
+ $('#sum-label').textContent=kpiParts.join(' · ');
+ $('#scope-bar').innerHTML=[['All','All'],['personal','Personal'],['non-personal','Non-personal']].map(([v,t])=>`<button class="scope-chip" data-scope="${v}" aria-pressed="${scopeFilter===v}">${t}</button>`).join('');
  $('#sum').textContent=peso(near.reduce((t,b)=>t+ +b.amt,0));
  $('#nav').innerHTML=['All','Recurring','One-off','Paid'].map(v=>`<button data-v="${v}" aria-pressed="${v===view}">${v}</button>`).join('');
  // Category filter pills with counts
@@ -48,13 +55,13 @@ function render(){
 
  let h='';
  if(view==='Paid'){
-  h=bills.filter(b=>(!only||b.id===only)&&matchCat(b)).flatMap(b=>b.pays.map((p,i)=>({b,p,i}))).sort((x,y)=>y.p.on.localeCompare(x.p.on)).map(({b,p,i})=>card(p.due,`<div class="bill-head"><b>${esc(b.name)}</b><b class="amt">${peso(p.amt)}</b></div><div class="bill-meta">${b.cat?`<span class="pill cat">${esc(b.cat)}</span>`:''}<small>Paid ${p.on}</small></div>${p.file?.startsWith('data:image')?`<button class="thumb" data-a="see" data-id="${b.id}" data-i="${i}" aria-label="View receipt"><img src="${p.file}" alt=""></button>`:''}
+  h=bills.filter(b=>(!only||b.id===only)&&matchScope(b)&&matchCat(b)).flatMap(b=>b.pays.map((p,i)=>({b,p,i}))).sort((x,y)=>y.p.on.localeCompare(x.p.on)).map(({b,p,i})=>card(p.due,`<div class="bill-head"><b>${esc(b.name)}</b><b class="amt">${peso(p.amt)}</b></div><div class="bill-meta"><span class="pill scope">${scopeOf(b)==='non-personal'?'Non-personal':'Personal'}</span>${b.cat?`<span class="pill cat">${esc(b.cat)}</span>`:''}<small>Paid ${p.on}</small></div>${p.file?.startsWith('data:image')?`<button class="thumb" data-a="see" data-id="${b.id}" data-i="${i}" aria-label="View receipt"><img src="${p.file}" alt=""></button>`:''}
    <div class="row">${p.file?`<button data-a="see" data-id="${b.id}" data-i="${i}">View receipt</button>`:''}${i===b.pays.length-1?`<button data-a="undo" data-id="${b.id}">Undo</button>`:''}<button data-a="del" data-id="${b.id}">Delete</button></div>`)).join('');
  }else{
   h=open.filter(b=>view==='All'||(view==='Recurring')===(b.rep!=='none')).map(b=>{const due=dueOf(b),n=days(due);
    const s=n<0?['late',`Overdue ${-n}d`]:n===0?['soon','Due today']:n<=3?['soon',`Due in ${n}d`]:['',`In ${n} days`];
    const r=b.rep==='none'?'One-off':`Every ${b.n} ${({d:'day',w:'week',m:'month'})[b.rep]}${b.n>1?'s':''}`;
-   return card(due,`<div class="bill-head"><b>${esc(b.name)}</b><b class="amt">${peso(b.amt)}</b></div><div class="bill-meta"><span class="pill ${s[0]}">${s[1]}</span>${b.cat?`<span class="pill cat">${esc(b.cat)}</span>`:''}<small>· ${r}</small></div>
+   return card(due,`<div class="bill-head"><b>${esc(b.name)}</b><b class="amt">${peso(b.amt)}</b></div><div class="bill-meta"><span class="pill ${s[0]}">${s[1]}</span><span class="pill scope">${scopeOf(b)==='non-personal'?'Non-personal':'Personal'}</span>${b.cat?`<span class="pill cat">${esc(b.cat)}</span>`:''}<small>· ${r}</small></div>
     <div class="row">${[['rcpt','Upload receipt','main'],['paid','Mark Paid'],['cal','Calendar'],['hist','History'],['edit','Edit']].map(([a,t,c])=>`<button class="${c||''}" data-a="${a}" data-id="${b.id}">${t}</button>`).join('')}</div>`)}).join('');
  }
  const one=view==='Paid'&&bills.find(b=>b.id===only);
@@ -63,13 +70,16 @@ function card(due,body){const d=parse(due);return `<article class="bill"><div cl
 
 function pay(b,file){const due=dueOf(b);b.pays.push({due,amt:b.amt,on:iso(new Date()),file});if(b.rep!=='none')b.k++;save()}
 
-function form(b){const x=b||{name:'',amt:'',rep:'m',n:1,cat:catFilter!=='All'?catFilter:''},d=$('#dlg');
+function form(b){const defScope=scopeFilter==='non-personal'?'non-personal':'personal';const x=b||{name:'',amt:'',rep:'m',n:1,cat:catFilter!=='All'?catFilter:'',scope:defScope},d=$('#dlg');const curScope=x.scope==='non-personal'?'non-personal':'personal';
  const catOpts=['<option value="">Uncategorized</option>',...cats.map(c=>`<option value="${esc(c)}" ${c===(x.cat||'')?'selected':''}>${esc(c)}</option>`)].join('');
  d.innerHTML=`<div class="dialog-panel"><form method="dialog">
  <div class="dialog-head"><h2>${b?'Edit bill':'New bill'}</h2><button class="dialog-close" value="no" formnovalidate aria-label="Close">×</button></div>
  <div class="dialog-body">
   <label>Bill name<input name="name" required placeholder="e.g. Meralco Electric" value="${esc(x.name)}"></label>
-  <label>Category<select name="cat">${catOpts}</select></label>
+  <div class="dialog-grid">
+   <label>Category<select name="cat">${catOpts}</select></label>
+   <label>Type<select name="scope"><option value="personal" ${curScope==='personal'?'selected':''}>Personal</option><option value="non-personal" ${curScope==='non-personal'?'selected':''}>Non-personal</option></select></label>
+  </div>
   <div class="dialog-grid">
    <label>Amount (₱)<input name="amt" type="number" step="0.01" min="0" inputmode="decimal" required placeholder="0.00" value="${x.amt}"></label>
    <label>Next due date<input name="due" type="date" required value="${b?dueOf(b):iso(new Date())}"></label>
@@ -88,7 +98,7 @@ function form(b){const x=b||{name:'',amt:'',rep:'m',n:1,cat:catFilter!=='All'?ca
   const f=Object.fromEntries(new FormData(d.querySelector('form')));
   const t=b||{id:String(Date.now()),k:0,pays:[]};
   if(!b||f.due!==dueOf(b)||f.rep!==b.rep||+f.n!==b.n){t.start=f.due;t.k=0}
-  Object.assign(t,{name:f.name.trim(),amt:+f.amt,rep:f.rep,n:+f.n,cat:f.cat||''});
+  Object.assign(t,{name:f.name.trim(),amt:+f.amt,rep:f.rep,n:+f.n,cat:f.cat||'',scope:f.scope==='non-personal'?'non-personal':'personal'});
   if(!b)bills.push(t);save()}}
 
 function openCats(){
@@ -168,8 +178,9 @@ document.onclick=e=>{if(!e.target.closest('#menu'))$('#menu').open=false;const t
  if(t.id==='theme-toggle'){toggleTheme();return}
  if(t.id==='manage-cats'||t.id==='manage-cats-chip'){$('#menu').open=false;return openCats()}
  if(t.closest('#menu'))$('#menu').open=false;
- if(t.id==='clear'){if(prompt('This deletes all bills, history and receipts on this phone. Back up first if unsure. Type DELETE to confirm.')?.trim().toUpperCase()==='DELETE'){bills=[];view='All';catFilter='All';only=null;save()}return}
+ if(t.id==='clear'){if(prompt('This deletes all bills, history and receipts on this phone. Back up first if unsure. Type DELETE to confirm.')?.trim().toUpperCase()==='DELETE'){bills=[];view='All';catFilter='All';scopeFilter='All';only=null;save()}return}
  if(t.id==='backup')return send(JSON.stringify({app:'bills',bills,cats}),'bills-backup-'+iso(new Date())+'.json','application/json');
+ if(t.dataset.scope!==undefined){scopeFilter=t.dataset.scope;return render()}
  if(t.dataset.cat!==undefined){catFilter=t.dataset.cat;return render()}
  if(t.dataset.v){view=t.dataset.v;only=null;return render()}
  const b=bills.find(x=>x.id===t.dataset.id),a=t.dataset.a;if(!b)return;
